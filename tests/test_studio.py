@@ -1,0 +1,144 @@
+"""Audio fixtures are deterministic tones. Diction needs separate listening."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+import wave
+from pathlib import Path
+
+import numpy as np
+
+SKILL = Path(__file__).resolve().parents[1] / "skills" / "standup-studio"
+sys.path.insert(0, str(SKILL / "scripts"))
+import render
+import stage
+
+
+def tone(path, seconds, freq):
+    t = np.arange(round(16000 * seconds)) / 16000
+    with wave.open(str(path), "wb") as f:
+        f.setparams((1, 2, 16000, 0, "NONE", ""))
+        f.writeframes((np.sin(2 * np.pi * freq * t) * 3200).astype("<i2").tobytes())
+
+
+class StageTest(unittest.TestCase):
+    def setUp(self):
+        sandbox = tempfile.TemporaryDirectory()
+        self.addCleanup(sandbox.cleanup)
+        self.root = Path(sandbox.name).resolve()
+        tone(self.root / "host.wav", 1, 236)
+        tone(self.root / "crowd.wav", 0.25, 560)
+        self.beat = {
+            "audio": "host.wav",
+            "chapter": "Hello",
+            "cues": [
+                {"at": 0, "text": "Hello"},
+                {"at": 0.6, "text": "Wait!", "mood": "punch", "stamp": "DONE"},
+            ],
+            "pause": 0.4,
+            "effects": [{"at": 1.1, "audio": "crowd.wav"}],
+        }
+        self.show = {
+            "title": "Mic",
+            "beats": [
+                self.beat,
+                {
+                    "chapter": "Return",
+                    "audio": "host.wav",
+                    "cues": [{"at": 0, "text": "Again!"}],
+                    "pause": 0.2,
+                },
+            ],
+        }
+
+    def test_mouth_ignores_fx(self):
+        plan, sound, jaw, crowd = render.build(self.show, self.root, False)
+        self.assertAlmostEqual(plan["seconds"], 2.6)
+        self.assertEqual(plan["cues"][2]["at"], 1.4)
+        self.assertGreater(crowd[120], 0.5)
+        self.assertGreater(abs(sound[56000:61000]).max(), 0.01)
+        self.assertEqual(jaw[120], 0)
+
+    def test_reject_mistimed_cue(self):
+        for t in [0, -0.1, 1, True, float("nan")]:
+            self.beat["cues"][1]["at"] = t
+            with self.assertRaises(ValueError):
+                render.build(self.show, self.root, False)
+
+    def test_no_overrun(self):
+        self.beat["pause"] = 0.1
+        with self.assertRaisesRegex(ValueError, "exceeds"):
+            render.build(self.show, self.root, False)
+
+    def test_no_path_escape(self):
+        d = self.root / "nested"
+        d.mkdir()
+        with self.assertRaises(ValueError):
+            render.decode(d, "../host.wav")
+
+    def test_preview_is_explicit_and_silent(self):
+        sample = json.loads((SKILL / "assets/demo.json").read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValueError, "needs audio"):
+            render.build(sample, self.root, False)
+        plan, a, _, _ = render.build(sample, self.root, True)
+        self.assertTrue(plan["preview"])
+        self.assertEqual(a.max(), 0)
+
+    def test_dont_hide_accidental_silence(self):
+        tone(self.root / "host.wav", 1, 0)
+        with self.assertRaisesRegex(ValueError, "Silent"):
+            render.build(self.show, self.root, False)
+
+    def test_layout_detects_overflow(self):
+        stage.configure("studio")
+        with self.assertRaisesRegex(ValueError, "Split"):
+            stage.check_layout("studio", [{"text": "studio " * 11}])
+
+    def test_implicit_opener(self):
+        del self.beat["chapter"]
+        plan, *_ = render.build(self.show, self.root, False)
+        self.assertEqual(plan["chapters"], [[0, "Mic"], [1.4, "Return"]])
+
+    def test_early_laugh(self):
+        self.beat["effects"][0]["at"] = 0.1
+        plan, *_ = render.build(self.show, self.root, False)
+        self.assertTrue(any("overlaps speech" in msg for msg in plan["warnings"]))
+
+    def test_publish_local(self):
+        src = self.root / "show.json"
+        src.write_text(json.dumps(self.show), encoding="utf8")
+        out = self.root / "v1"
+        cmd = [
+            sys.executable,
+            str(SKILL / "scripts/render.py"),
+            str(src),
+            "--out",
+            str(out),
+        ]
+        subprocess.run(cmd, check=True)
+        self.assertIn("00:00:01,400", (out / "captions.srt").read_text(encoding="utf8"))
+        self.assertGreater((out / "show.mp4").stat().st_size, 1000)
+        subprocess.run(
+            [
+                sys.executable,
+                str(SKILL / "scripts/listen.py"),
+                str(out),
+                "--out",
+                str(self.root / "clips"),
+                "--terms",
+                "Wait",
+            ],
+            check=True,
+        )
+        self.assertEqual(
+            [p.name for p in (self.root / "clips").glob("*.wav")], ["0002.wav"]
+        )
+        self.assertNotEqual(
+            subprocess.run(cmd, capture_output=True, check=False).returncode, 0
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

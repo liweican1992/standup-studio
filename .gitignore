@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+*.wav
+*.mp3
+*.mp4
+*.dat
+*.m4a
+*.flac
+.env*
+build/
+out/
+work/
+private/

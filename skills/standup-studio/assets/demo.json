@@ -1,0 +1,24 @@
+{
+  "title": "运动搭子",
+  "beats": [
+    {"chapter": "新教练", "cues": [
+      {"at": 0, "text": "我请了个私人教练。", "pose": "open"},
+      {"at": 1.9, "text": "二十四小时，贴身服务。", "pose": "point"},
+      {"at": 4.3, "text": "一块手表。", "mood": "dry", "stamp": "腕上私教"}
+    ], "duration": 5.6, "pause": 0.5},
+    {"duration": 6.2, "pause": 0.65, "cues": [
+      {"at": 0, "text": "昨晚十一点，它突然震了一下。", "pose": "phone"},
+      {"at": 2.7, "text": "起来！还差三十步！", "mood": "angry", "card": "还差 30 步"},
+      {"at": 4.65, "text": "我算了一下。", "mood": "dry"}
+    ]},
+    {"chapter": "精准训练", "duration": 5.5, "pause": 0.5, "cues": [
+      {"at": 0, "text": "沙发到冰箱，十五步。", "pose": "point", "card": "去程 15 步"},
+      {"at": 2.35, "text": "拿块蛋糕走回来，正好。", "pose": "open", "mood": "smile", "card": "往返 30 步"}
+    ]},
+    {"duration": 6.6, "pause": 1.5, "cues": [
+      {"at": 0, "text": "我刚咬第一口，它又震了。", "pose": "phone"},
+      {"at": 2.8, "text": "恭喜你！", "mood": "smile"},
+      {"at": 4.3, "text": "请继续保持。", "mood": "punch", "stamp": "请继续保持"}
+    ]}
+  ]
+}
