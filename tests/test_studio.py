@@ -53,6 +53,33 @@ class StageTest(unittest.TestCase):
             ],
         }
 
+    def test_three_recordings_set_their_own_timing(self):
+        sample = json.loads(
+            (SKILL / "assets/first-show.json").read_text(encoding="utf-8")
+        )
+        for beat, duration in zip(sample["beats"], (1, 1.5, 0.75)):
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-nostdin",
+                    "-v",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    f"sine=frequency=300:duration={duration}",
+                    "-c:a",
+                    "aac",
+                    str(self.root / beat["audio"]),
+                ],
+                check=True,
+            )
+        plan, _, _, _ = render.build(sample, self.root, False)
+        for cue, expected in zip(plan["cues"], (0, 1.2, 3.25)):
+            self.assertAlmostEqual(cue["at"], expected, delta=0.06)
+        self.assertEqual(plan["cues"][-1]["text"], "一块手表。")
+        self.assertAlmostEqual(plan["seconds"], 4.9, delta=0.09)
+
     def test_mouth_ignores_fx(self):
         plan, sound, jaw, crowd = render.build(self.show, self.root, False)
         self.assertAlmostEqual(plan["seconds"], 2.6)

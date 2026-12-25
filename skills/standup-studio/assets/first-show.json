@@ -1,0 +1,20 @@
+{
+  "title": "我的私教",
+  "beats": [
+    {
+      "audio": "01.m4a",
+      "pause": 0.2,
+      "cues": [{"at": 0, "text": "我请了个私人教练。", "pose": "open"}]
+    },
+    {
+      "audio": "02.m4a",
+      "pause": 0.55,
+      "cues": [{"at": 0, "text": "二十四小时，贴身服务。", "pose": "point"}]
+    },
+    {
+      "audio": "03.m4a",
+      "pause": 0.9,
+      "cues": [{"at": 0, "text": "一块手表。", "mood": "dry", "pose": "phone", "stamp": "腕上私教"}]
+    }
+  ]
+}
