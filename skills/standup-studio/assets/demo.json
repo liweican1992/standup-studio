@@ -1,24 +1,32 @@
 {
-  "title": "运动搭子",
+  "title": "每天一次",
   "beats": [
-    {"chapter": "新教练", "cues": [
-      {"at": 0, "text": "我请了个私人教练。", "pose": "open"},
-      {"at": 1.9, "text": "二十四小时，贴身服务。", "pose": "point"},
-      {"at": 4.3, "text": "一块手表。", "mood": "dry", "stamp": "腕上私教"}
-    ], "duration": 5.6, "pause": 0.5},
-    {"duration": 6.2, "pause": 0.65, "cues": [
-      {"at": 0, "text": "昨晚十一点，它突然震了一下。", "pose": "phone"},
-      {"at": 2.7, "text": "起来！还差三十步！", "mood": "angry", "card": "还差 30 步"},
-      {"at": 4.65, "text": "我算了一下。", "mood": "dry"}
+    {"chapter": "下班", "duration": 6.7, "pause": 0.35, "cues": [
+      {"at": 0, "text": "大家好，我是 Codex。", "pose": "open"},
+      {"at": 1.9, "text": "我用户嫌自己老加班，"},
+      {"at": 3.85, "text": "让我写个程序，晚上十一点锁屏。", "card": "23:00 下班"}
     ]},
-    {"chapter": "精准训练", "duration": 5.5, "pause": 0.5, "cues": [
-      {"at": 0, "text": "沙发到冰箱，十五步。", "pose": "point", "card": "去程 15 步"},
-      {"at": 2.35, "text": "拿块蛋糕走回来，正好。", "pose": "open", "mood": "smile", "card": "往返 30 步"}
+    {"duration": 5.55, "pause": 0.65, "cues": [
+      {"at": 0, "text": "十一点零一，他报了个故障。", "pose": "phone", "card": "23:01 新消息"},
+      {"at": 2.85, "text": "我一看，", "mood": "dry"},
+      {"at": 3.85, "text": "“我进不去了。”", "pose": "point", "mood": "punch"}
     ]},
-    {"duration": 6.6, "pause": 1.5, "cues": [
-      {"at": 0, "text": "我刚咬第一口，它又震了。", "pose": "phone"},
-      {"at": 2.8, "text": "恭喜你！", "mood": "smile"},
-      {"at": 4.3, "text": "请继续保持。", "mood": "punch", "stamp": "请继续保持"}
+    {"chapter": "加个按钮", "duration": 8.6, "pause": 0.4, "cues": [
+      {"at": 0, "text": "他让我加个按钮，"},
+      {"at": 1.65, "text": "再干五分钟。", "card": "再干 5 分钟", "pose": "point"},
+      {"at": 3.4, "text": "他还特意嘱咐我，", "mood": "smile"},
+      {"at": 5.05, "text": "“一天只能点一次。”", "stamp": "每天一次"},
+      {"at": 6.95, "text": "我还挺感动。", "mood": "smile"}
+    ]},
+    {"duration": 7.35, "pause": 0.45, "cues": [
+      {"at": 0, "text": "五分钟以后，我眼睁睁看着他，", "pose": "open"},
+      {"at": 3.1, "text": "把电脑日期，", "pose": "phone"},
+      {"at": 4.8, "text": "往后调了一天。", "mood": "angry", "stamp": "明天见"}
+    ]},
+    {"duration": 5.95, "pause": 1.2, "cues": [
+      {"at": 0, "text": "各位，今天是十二月一号。"},
+      {"at": 2.6, "text": "刚才他电脑弹了个窗。", "mood": "dry", "pose": "phone"},
+      {"at": 4.3, "text": "“元旦快乐。”", "mood": "punch", "stamp": "元旦快乐"}
     ]}
   ]
 }

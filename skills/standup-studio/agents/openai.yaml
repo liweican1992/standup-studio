@@ -1,4 +1,4 @@
 interface:
-  display_name: "单口动画小剧场"
-  short_description: "把日常故事写成中文脱口秀，配上自然人声、机器人表演和同步字幕"
-  default_prompt: "用 $standup-studio 把我的素材改成一场有铺垫和回扣的中文单口喜剧，配音后导出竖屏视频。"
+  display_name: "Codex 毒舌锐评"
+  short_description: "翻翻我们聊过的事，抓住你的自相矛盾，先毒舌锐评，再演成中文脱口秀"
+  default_prompt: "用 $standup-studio 根据你能看到的过往聊天狠狠锐评我，别只挑最近一次。然后由 Codex 本人上台，把最扎心的矛盾演成一段有回扣的中文脱口秀。"
