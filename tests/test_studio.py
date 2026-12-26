@@ -1,17 +1,20 @@
 """Audio fixtures are deterministic tones. Diction needs separate listening."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 import wave
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "standup-studio"
 sys.path.insert(0, str(SKILL / "scripts"))
+import make_video
 import render
 import stage
 
@@ -53,6 +56,97 @@ class StageTest(unittest.TestCase):
             ],
         }
 
+    def test_dialogue_keeps_words_and_rejects_control_tags(self):
+        sentence = "先问问，你到底想要什么？" * 6
+        pieces = make_video.lines(sentence)
+        self.assertEqual("".join(pieces), sentence)
+        self.assertTrue(all(0 < len(line) <= 26 for line in pieces))
+        for script in ["   ", "[[rate 300]] 改速", "字" * 5001]:
+            with self.assertRaises(ValueError):
+                make_video.lines(script)
+
+    def test_missing_voice_switches_entire_cut_to_preview(self):
+        parts = ["第一句。", "第二句！"]
+
+        def fake_voice(text, root, i):
+            if i == 2:
+                raise RuntimeError("No Mandarin voice")
+            tone(root / "0001.wav", 0.5, 420)
+            return root / "0001.wav"
+
+        folder = self.root / "new"
+        folder.mkdir()
+        with patch.object(make_video, "speak", fake_voice):
+            doc, voiced = make_video.prepare(parts, "试音", folder, "auto")
+            self.assertFalse(voiced)
+            self.assertFalse(list(folder.glob("*.wav")))
+            self.assertTrue(all("audio" not in b for b in doc["beats"]))
+            with self.assertRaisesRegex(RuntimeError, "No Mandarin"):
+                make_video.prepare(parts, "试音", folder, "system")
+        plan, mix, *_ = render.build(doc, folder, True)
+        self.assertEqual([x["text"] for x in plan["cues"]], parts)
+        self.assertFalse(mix.any())
+
+    def test_plain_text_to_mp4_without_path_codecs(self):
+        import av
+
+        script = self.root / "台词 甲.txt"
+        script.write_text("周末别让我乱买。\n买个开箱器！", encoding="utf-8-sig")
+        out = self.root / "成片 01"
+        cmd = [
+            sys.executable,
+            str(SKILL / "scripts/make_video.py"),
+            str(script),
+            "--voice",
+            "silent",
+            "--out",
+            str(out),
+        ]
+        env = dict(os.environ, PATH="", PYTHONUTF8="1")
+        subprocess.run(cmd, check=True, env=env, cwd=self.root)
+        plan = json.loads((out / "plan.json").read_text(encoding="utf8"))
+        self.assertTrue(plan["preview"])
+        self.assertEqual(
+            [c["text"] for c in plan["cues"]], ["周末别让我乱买。", "买个开箱器！"]
+        )
+        self.assertFalse((out / "show.mp4").exists())
+        with av.open(str(out / "rehearsal.mp4")) as f:
+            frames = list(f.decode(audio=0))
+            self.assertTrue(frames)
+            self.assertLess(
+                max(abs(frame.to_ndarray()).max() for frame in frames), 0.001
+            )
+        self.assertTrue((out / "source/show.json").exists())
+        self.assertNotEqual(
+            subprocess.run(cmd, check=False, capture_output=True, env=env).returncode, 0
+        )
+
+    def test_system_recording_to_verified_mp4(self):
+        import av
+
+        script = self.root / "speech.txt"
+        script.write_text("先来一句。\n再来一句。", encoding="utf8")
+        out = self.root / "结果"
+
+        def fake_voice(text, root, i):
+            target = root / f"{i:04}.wav"
+            tone(target, 0.7 if i == 1 else 1, 320)
+            return target
+
+        with (
+            patch.object(make_video, "speak", fake_voice),
+            patch.object(sys, "argv", ["make_video", str(script), "--out", str(out)]),
+        ):
+            make_video.main()
+        plan = json.loads((out / "plan.json").read_text(encoding="utf8"))
+        self.assertFalse(plan["preview"])
+        self.assertAlmostEqual(plan["cues"][1]["at"], 1.2)
+        with av.open(str(out / "show.mp4")) as f:
+            self.assertGreater(
+                max(abs(frame.to_ndarray()).max() for frame in f.decode(audio=0)), 0.03
+            )
+        self.assertTrue((out / "captions.srt").is_file())
+
     def test_three_recordings_set_their_own_timing(self):
         sample = json.loads(
             (SKILL / "assets/first-show.json").read_text(encoding="utf-8")
@@ -60,7 +154,7 @@ class StageTest(unittest.TestCase):
         for beat, duration in zip(sample["beats"], (1, 1.5, 0.75)):
             subprocess.run(
                 [
-                    "ffmpeg",
+                    render.ffmpeg(),
                     "-nostdin",
                     "-v",
                     "error",

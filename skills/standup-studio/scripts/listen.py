@@ -7,6 +7,8 @@ import math
 import subprocess
 from pathlib import Path
 
+from media_tools import ffmpeg
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -40,7 +42,7 @@ def main():
                 path = args.out / f"{i:04d}.wav"
                 subprocess.run(
                     [
-                        "ffmpeg",
+                        ffmpeg(),
                         "-v",
                         "error",
                         "-nostdin",

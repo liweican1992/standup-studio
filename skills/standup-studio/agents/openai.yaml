@@ -1,4 +1,4 @@
 interface:
   display_name: "Codex 毒舌锐评"
-  short_description: "翻翻我们聊过的事，抓住你的自相矛盾，先毒舌锐评，再演成中文脱口秀"
-  default_prompt: "用 $standup-studio 根据你能看到的过往聊天狠狠锐评我，别只挑最近一次。然后由 Codex 本人上台，把最扎心的矛盾演成一段有回扣的中文脱口秀。"
+  short_description: "从聊天里抓住你的自相矛盾，先毒舌锐评，再演成带字幕的中文脱口秀视频"
+  default_prompt: "用 $standup-studio 根据可见的过往聊天狠狠锐评我，再由 Codex 上台讲成中文脱口秀，直接生成并交付带配音和字幕的 MP4。"

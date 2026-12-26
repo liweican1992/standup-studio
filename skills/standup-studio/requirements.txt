@@ -1,2 +1,4 @@
 numpy>=1.26,<3
 skia-python>=138,<150
+imageio-ffmpeg>=0.6,<0.7
+av>=19.1,<20

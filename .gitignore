@@ -14,3 +14,5 @@ build/
 out/
 work/
 private/
+*.aiff
+/lines.txt

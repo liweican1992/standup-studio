@@ -7,13 +7,13 @@ import bisect
 import json
 import math
 import os
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
 import numpy as np
 import stage
+from media_tools import ffmpeg, probe
 
 SR = 48000
 FPS = 24
@@ -77,7 +77,7 @@ def decode(base, filename):
     )
     data = run(
         [
-            "ffmpeg",
+            ffmpeg(),
             "-nostdin",
             "-v",
             "error",
@@ -306,7 +306,7 @@ def encode(path, plan, mix, mouth, crowd):
     rows = plan["cues"]
     times = [u["at"] for u in rows]
     cmd = [
-        "ffmpeg",
+        ffmpeg(),
         "-y",
         "-v",
         "error",
@@ -378,20 +378,7 @@ def encode(path, plan, mix, mouth, crowd):
         need(writer.wait() == 0, "Encoder failed")
     audio.unlink()
     (path / "chapters.txt").unlink()
-    stats = json.loads(
-        run(
-            [
-                "ffprobe",
-                "-v",
-                "error",
-                "-show_streams",
-                "-show_chapters",
-                "-of",
-                "json",
-                str(output),
-            ]
-        )
-    )
+    stats = probe(output)
     v = next(x for x in stats["streams"] if x["codec_type"] == "video")
     a = next(x for x in stats["streams"] if x["codec_type"] == "audio")
     need(
@@ -422,7 +409,7 @@ def encode(path, plan, mix, mouth, crowd):
         )
     run(
         [
-            "ffmpeg",
+            ffmpeg(),
             "-nostdin",
             "-v",
             "error",
@@ -464,8 +451,7 @@ def main():
     if not args.check and args.out is None:
         parser.error("Provide --out DIR or --check")
     try:
-        for exe in ["ffmpeg", "ffprobe"]:
-            need(shutil.which(exe), exe + " is required")
+        ffmpeg()
         manifest = args.manifest.resolve()
         doc = json.loads(manifest.read_text(encoding="utf-8-sig"))
         plan, mix, mouth, crowd = build(doc, manifest.parent, args.preview)
